@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kertas Ria — Puzzle Hewan Papercraft</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Global SVG Paper Grain & Shadow Filters -->
+  <svg class="svg-defs" aria-hidden="true" width="0" height="0">
+    <defs>
+      <filter id="paper-texture" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" result="noise" />
+        <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.045 0" in="noise" result="softNoise" />
+        <feComposite operator="in" in="softNoise" in2="SourceGraphic" result="clippedNoise" />
+        <feBlend mode="multiply" in="SourceGraphic" in2="clippedNoise" />
+      </filter>
+      <filter id="papercraft-shadow" x="-20%" y="-20%" width="140%" height="145%">
+        <feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#221912" flood-opacity="0.22" />
+      </filter>
+      <filter id="papercraft-lifted" x="-25%" y="-25%" width="150%" height="160%">
+        <feDropShadow dx="0" dy="16" stdDeviation="10" flood-color="#1A120B" flood-opacity="0.32" />
+      </filter>
+      <filter id="paper-cutout-border" x="-12%" y="-12%" width="124%" height="124%">
+        <feMorphology in="SourceAlpha" result="DILATED" operator="dilate" radius="4.5" />
+        <feFlood flood-color="#FFFDF7" flood-opacity="1" result="WHITE" />
+        <feComposite in="WHITE" in2="DILATED" operator="in" result="OUTLINE" />
+        <feDropShadow in="OUTLINE" dx="0" dy="5" stdDeviation="3.5" flood-color="#2B1F16" flood-opacity="0.24" result="SHADOW" />
+        <feMerge>
+          <feMergeNode in="SHADOW" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+      <filter id="slot-inset" x="-10%" y="-10%" width="120%" height="120%">
+        <feOffset dx="0" dy="3" />
+        <feGaussianBlur stdDeviation="3" result="offset-blur" />
+        <feComposite operator="out" in="SourceGraphic" in2="offset-blur" result="inverse" />
+        <feFlood flood-color="#5C442E" flood-opacity="0.28" result="color" />
+        <feComposite in="color" in2="inverse" result="shadow" />
+        <feComposite operator="over" in="shadow" in2="SourceGraphic" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Landscape Orientation Friendly Reminder (Mobile Portrait Only) -->
+  <div id="rotate-overlay" class="rotate-overlay hidden" role="dialog" aria-label="Putar Layar">
+    <div class="rotate-card paper-card">
+      <div class="rotate-icon" aria-hidden="true">📱↻</div>
+      <h2>Putar Layar Mendatar Ya!</h2>
+      <button id="btn-dismiss-rotate" class="paper-btn btn-yellow btn-md" type="button">Tetap Main</button>
+    </div>
+  </div>
+
+  <!-- Main Landscape Stage Container -->
+  <div id="app" class="app-stage">
+    <!-- Celebration Confetti Canvas -->
+    <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- ======================================================
+         SCREEN 1: HOME / TITLE SCREEN
+    ====================================================== -->
+    <section id="screen-home" class="screen screen-home active" aria-label="Beranda">
+      <div class="home-scenery" aria-hidden="true">
+        <div class="paper-sun"></div>
+        <div class="paper-cloud cloud-1"></div>
+        <div class="paper-cloud cloud-2"></div>
+        <div class="paper-cloud cloud-3"></div>
+        <div class="paper-rainbow"></div>
+        <div class="paper-hill hill-back"></div>
+        <div class="paper-hill hill-mid"></div>
+        <div class="paper-hill hill-front"></div>
+      </div>
+
+      <header class="top-bar home-top-bar">
+        <div class="stat-pill paper-pill coin-pill" title="Koin">
+          <span class="pill-icon">🪙</span>
+          <span class="stat-coins">0</span>
+        </div>
+        <div class="top-bar-right">
+          <button class="paper-btn btn-purple btn-icon btn-audio-mode" type="button" title="Mode Audio" aria-label="Ganti Mode Audio">
+            <span class="audio-mode-icon">🎵🗣️</span>
+          </button>
+          <button id="btn-home-album" class="paper-btn btn-orange btn-icon" type="button" title="Koleksi &amp; Medali" aria-label="Koleksi dan Medali">
+            <span>🏆</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="home-main">
+        <div class="title-banner paper-banner">
+          <div class="title-badge">✂️ PAPERCRAFT</div>
+          <h1 class="game-title">
+            <span class="t-c1">K</span><span class="t-c2">E</span><span class="t-c3">R</span><span class="t-c4">T</span><span class="t-c5">A</span><span class="t-c6">S</span>
+            <span class="t-space"></span>
+            <span class="t-c2">R</span><span class="t-c4">I</span><span class="t-c1">A</span>
+          </h1>
+          <p class="game-subtitle">Puzzle Hewan Interaktif</p>
+        </div>
+
+        <!-- Global Difficulty Selector Pills -->
+        <div class="difficulty-bar" role="group" aria-label="Pilih Tingkat Kesulitan">
+          <button class="diff-pill diff-mudah" data-diff="mudah" type="button">
+            <span>🟢</span><span>Mudah Banget</span>
+          </button>
+          <button class="diff-pill diff-lumayan active" data-diff="lumayan" type="button">
+            <span>🟡</span><span>Lumayan</span>
+          </button>
+          <button class="diff-pill diff-susah" data-diff="susah" type="button">
+            <span>🔴</span><span>Susah Banget</span>
+          </button>
+        </div>
+
+        <div class="home-showcase">
+          <div id="home-animal-left" class="home-mascot mascot-left"></div>
+          <div class="home-play-actions">
+            <button id="btn-play" class="paper-btn btn-play-giant" type="button" aria-label="Main Sendiri">
+              <span class="play-triangle">▶</span>
+              <span class="play-label">MAIN</span>
+            </button>
+            <button id="btn-multiplayer" class="paper-btn btn-mp-giant" type="button" aria-label="Mode Multiplayer Adu Cepat">
+              <span class="mp-icon">👥</span>
+              <span class="mp-label">ADU CEPAT</span>
+              <span class="mp-sub">Multiplayer</span>
+            </button>
+          </div>
+          <div id="home-animal-right" class="home-mascot mascot-right"></div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ======================================================
+         SCREEN 2: LEVEL MAP SCREEN (SOLO)
+    ====================================================== -->
+    <section id="screen-levels" class="screen screen-levels" aria-label="Pilih Level">
+      <div class="levels-scenery" aria-hidden="true">
+        <div class="paper-cloud cloud-1"></div>
+        <div class="paper-cloud cloud-2"></div>
+        <div class="paper-hill hill-mid"></div>
+      </div>
+
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button id="btn-levels-home" class="paper-btn btn-blue btn-icon" type="button" title="Beranda" aria-label="Beranda">🏠</button>
+          <button id="btn-levels-mp" class="paper-btn btn-orange btn-icon" type="button" title="Mode Multiplayer" aria-label="Mode Multiplayer">👥</button>
+          <button id="btn-levels-album" class="paper-btn btn-yellow btn-icon" type="button" title="Album &amp; Medali" aria-label="Album dan Medali">🏆</button>
+        </div>
+
+        <nav class="category-bar" aria-label="Kategori Hewan">
+          <button class="cat-chip active" data-cat="all" type="button">
+            <span class="cat-emoji">🌈</span>
+            <span class="cat-text">Semua (30)</span>
+          </button>
+          <button class="cat-chip" data-cat="ternak" type="button">
+            <span class="cat-emoji">🐄</span>
+            <span class="cat-text">Ternak</span>
+          </button>
+          <button class="cat-chip" data-cat="laut" type="button">
+            <span class="cat-emoji">🐟</span>
+            <span class="cat-text">Laut</span>
+          </button>
+          <button class="cat-chip" data-cat="darat" type="button">
+            <span class="cat-emoji">🦁</span>
+            <span class="cat-text">Darat</span>
+          </button>
+          <button class="cat-chip" data-cat="burung" type="button">
+            <span class="cat-emoji">🦉</span>
+            <span class="cat-text">Burung</span>
+          </button>
+          <button class="cat-chip" data-cat="karnivora" type="button">
+            <span class="cat-emoji">🐯</span>
+            <span class="cat-text">Karnivora</span>
+          </button>
+          <button class="cat-chip" data-cat="omnivora" type="button">
+            <span class="cat-emoji">🐻</span>
+            <span class="cat-text">Omnivora</span>
+          </button>
+          <button class="cat-chip" data-cat="herbivora" type="button">
+            <span class="cat-emoji">🐼</span>
+            <span class="cat-text">Herbivora</span>
+          </button>
+          <button class="cat-chip" data-cat="amfibi" type="button">
+            <span class="cat-emoji">🐸</span>
+            <span class="cat-text">Amfibi</span>
+          </button>
+        </nav>
+
+        <div class="top-bar-right">
+          <div class="stat-pill paper-pill star-pill" title="Total Bintang">
+            <span class="pill-icon">⭐</span>
+            <span class="stat-stars">0</span>
+          </div>
+          <div class="stat-pill paper-pill coin-pill" title="Total Koin">
+            <span class="pill-icon">🪙</span>
+            <span class="stat-coins">0</span>
+          </div>
+          <button class="paper-btn btn-purple btn-icon btn-audio-mode" type="button" title="Mode Audio" aria-label="Ganti Mode Audio">
+            <span class="audio-mode-icon">🎵🗣️</span>
+          </button>
+          <button id="btn-unlock-all" class="paper-btn btn-cream btn-mini" type="button" title="Mode Guru / Orang Tua: Buka Semua Level">
+            <span id="unlock-all-icon">🔓</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Difficulty Bar on Level Map so kids/teachers see live piece counts per level -->
+      <div class="levels-diff-strip">
+        <div class="difficulty-bar compact" role="group" aria-label="Tingkat Kesulitan">
+          <button class="diff-pill diff-mudah active" data-diff="mudah" type="button">
+            <span>🟢</span><span>Mudah Banget</span>
+          </button>
+          <button class="diff-pill diff-lumayan" data-diff="lumayan" type="button">
+            <span>🟡</span><span>Lumayan</span>
+          </button>
+          <button class="diff-pill diff-susah" data-diff="susah" type="button">
+            <span>🔴</span><span>Susah Banget</span>
+          </button>
+        </div>
+        <div id="levels-diff-hint" class="diff-desc-pill">2–3 potongan besar &amp; panduan jelas</div>
+      </div>
+
+      <main class="levels-grid-wrap">
+        <div id="levels-grid" class="levels-grid" role="list"></div>
+      </main>
+    </section>
+
+    <!-- ======================================================
+         SCREEN 3: SOLO / TURN-BASED GAMEPLAY STAGE
+    ====================================================== -->
+    <section id="screen-game" class="screen screen-game" data-habitat="ternak" data-diff="mudah" aria-label="Arena Puzzle">
+      <div id="habitat-backdrop" class="habitat-backdrop" aria-hidden="true"></div>
+
+      <header class="top-bar game-top-bar">
+        <div class="top-bar-left">
+          <button id="btn-game-back" class="paper-btn btn-blue btn-icon" type="button" title="Pilih Level" aria-label="Kembali">🗺️</button>
+          <button id="btn-game-replay" class="paper-btn btn-yellow btn-icon" type="button" title="Ulangi Puzzle" aria-label="Ulangi Puzzle">🔄</button>
+          <div class="level-indicator paper-pill">
+            <span id="hud-level-badge" class="hud-level-num">1</span>
+            <div id="hud-progress-dots" class="hud-dots" aria-label="Progres Potongan"></div>
+          </div>
+          <span id="hud-diff-badge" class="hud-diff-tag">🟢 Mudah</span>
+        </div>
+
+        <div class="hud-center">
+          <!-- Multiplayer Turn-Based Active Banner (Hidden in Solo!) -->
+          <div id="hud-mp-turn-pill" class="mp-turn-hud paper-pill hidden">
+            <span id="hud-mp-player-tag">🐶 Pemain 1</span>
+            <span class="mp-clock-badge">⏱️ <span id="hud-mp-timer">0.0</span> dtk</span>
+          </div>
+          <button id="btn-animal-sound" class="paper-btn btn-cream btn-animal-pill" type="button" title="Dengarkan Suara Hewan">
+            <span class="sound-wave-icon">🔊</span>
+            <span id="hud-animal-name">Sapi</span>
+          </button>
+        </div>
+
+        <div class="top-bar-right">
+          <button id="btn-game-hint" class="paper-btn btn-orange btn-icon" type="button" title="Petunjuk" aria-label="Petunjuk">💡</button>
+          <button class="paper-btn btn-purple btn-icon btn-audio-mode" type="button" title="Mode Audio" aria-label="Ganti Mode Audio">
+            <span class="audio-mode-icon">🎵🗣️</span>
+          </button>
+          <div class="stat-pill paper-pill coin-pill" title="Koin">
+            <span class="pill-icon">🪙</span>
+            <span class="stat-coins">0</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="play-stage">
+        <div class="board-zone">
+          <div id="puzzle-board-frame" class="puzzle-board-frame">
+            <div class="board-corner-tape tape-tl" aria-hidden="true"></div>
+            <div class="board-corner-tape tape-tr" aria-hidden="true"></div>
+            <div id="puzzle-board" class="puzzle-board">
+              <svg id="board-slots-svg" class="board-svg" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid meet"></svg>
+              <svg id="board-placed-svg" class="board-svg board-placed-svg" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid meet"></svg>
+              <div id="board-effects" class="board-effects" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="tray-zone" aria-label="Potongan Puzzle">
+          <div id="piece-tray" class="piece-tray"></div>
+        </aside>
+      </main>
+
+      <div id="hint-hand" class="hint-hand hidden" aria-hidden="true">
+        <div class="hint-hand-inner">👆</div>
+      </div>
+
+      <div id="speech-toast" class="speech-toast hidden" aria-live="polite">
+        <span id="speech-toast-icon" class="toast-icon">🌟</span>
+        <span id="speech-toast-text">Hebat!</span>
+      </div>
+
+      <div id="drag-layer" class="drag-layer" aria-hidden="true"></div>
+    </section>
+
+    <!-- ======================================================
+         SCREEN 4: MULTIPLAYER SETUP SCREEN
+    ====================================================== -->
+    <section id="screen-mp-setup" class="screen screen-mp-setup" aria-label="Pengaturan Multiplayer">
+      <div class="home-scenery" aria-hidden="true">
+        <div class="paper-cloud cloud-1"></div>
+        <div class="paper-cloud cloud-2"></div>
+        <div class="paper-hill hill-back"></div>
+        <div class="paper-hill hill-mid"></div>
+      </div>
+
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button id="btn-mp-setup-back" class="paper-btn btn-blue btn-icon" type="button" title="Kembali" aria-label="Kembali">⬅️</button>
+          <div class="paper-pill mp-title-pill">👥 MODE ADU CEPAT (MULTIPLAYER)</div>
+        </div>
+        <div class="top-bar-right">
+          <button class="paper-btn btn-purple btn-icon btn-audio-mode" type="button" title="Mode Audio" aria-label="Ganti Mode Audio">
+            <span class="audio-mode-icon">🎵🗣️</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="mp-setup-main">
+        <div class="mp-setup-card paper-card">
+          <div class="mp-setup-grid">
+            <!-- Left Column: Mode & Players -->
+            <div class="mp-setup-col">
+              <div class="setup-group">
+                <div class="setup-label">1. Pilih Cara Bermain</div>
+                <div class="mp-mode-cards">
+                  <button class="mp-option-card active" data-mp-mode="split" type="button">
+                    <span class="opt-emoji">⚡</span>
+                    <span class="opt-title">Layar Belah (2P)</span>
+                    <span class="opt-sub">Balapan bersamaan 2 layar!</span>
+                  </button>
+                  <button class="mp-option-card" data-mp-mode="turns" type="button">
+                    <span class="opt-emoji">⏱️</span>
+                    <span class="opt-title">Bergiliran (2–4P)</span>
+                    <span class="opt-sub">Adu waktu tercepat pakai 1 mouse!</span>
+                  </button>
+                </div>
+              </div>
+
+              <div id="mp-players-count-group" class="setup-group hidden">
+                <div class="setup-label">2. Jumlah Pemain</div>
+                <div class="mp-chip-row">
+                  <button class="mp-chip active" data-mp-players="2" type="button">2 Pemain</button>
+                  <button class="mp-chip" data-mp-players="3" type="button">3 Pemain</button>
+                  <button class="mp-chip" data-mp-players="4" type="button">4 Pemain</button>
+                </div>
+              </div>
+
+              <div class="setup-group">
+                <div class="setup-label">Nama &amp; Tim Pemain</div>
+                <div id="mp-player-badges" class="mp-player-badges"></div>
+              </div>
+            </div>
+
+            <!-- Right Column: Difficulty, Rounds & Start -->
+            <div class="mp-setup-col">
+              <div class="setup-group">
+                <div class="setup-label">3. Tingkat Kesulitan</div>
+                <div class="difficulty-bar mp-diff-bar" role="group">
+                  <button class="diff-pill diff-mudah active" data-diff="mudah" type="button">
+                    <span>🟢</span><span>Mudah Banget</span>
+                  </button>
+                  <button class="diff-pill diff-lumayan" data-diff="lumayan" type="button">
+                    <span>🟡</span><span>Lumayan</span>
+                  </button>
+                  <button class="diff-pill diff-susah" data-diff="susah" type="button">
+                    <span>🔴</span><span>Susah Banget</span>
+                  </button>
+                </div>
+                <div id="mp-diff-summary" class="mp-diff-summary">🟢 Mudah Banget: 2–3 potongan besar</div>
+              </div>
+
+              <div class="setup-group">
+                <div class="setup-label">4. Jumlah Ronde &amp; Hewan</div>
+                <div class="mp-chip-row">
+                  <button class="mp-chip" data-mp-rounds="1" type="button">1 Ronde</button>
+                  <button class="mp-chip active" data-mp-rounds="3" type="button">3 Ronde</button>
+                  <button class="mp-chip" data-mp-rounds="5" type="button">5 Ronde</button>
+                </div>
+                <div class="mp-rule-note">
+                  🏆 <strong>Siapa paling cepat selesai</strong> dapat <strong>+100 Poin</strong> + bonus kecepatan!
+                </div>
+              </div>
+
+              <button id="btn-mp-start" class="paper-btn btn-green btn-mp-start" type="button">
+                <span>🚀</span>
+                <span>MULAI BALAPAN!</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ======================================================
+         SCREEN 5: MULTIPLAYER SPLIT-SCREEN ARENA (2P SIMULTANEOUS)
+    ====================================================== -->
+    <section id="screen-mp-split" class="screen screen-mp-split" data-diff="mudah" aria-label="Arena Balapan 2 Pemain">
+      <header class="mp-top-bar">
+        <button id="btn-mp-split-exit" class="paper-btn btn-blue btn-mini" type="button" title="Keluar Balapan" aria-label="Keluar">🏠</button>
+
+        <div class="mp-score-pill score-p1">
+          <span class="mp-p-avatar" id="split-p1-avatar">🐶</span>
+          <span class="mp-p-name" id="split-p1-name">Pemain 1</span>
+          <span class="mp-p-pts"><span id="split-p1-points">0</span> Poin</span>
+        </div>
+
+        <div class="mp-center-race paper-pill">
+          <span id="split-round-label" class="mp-round-tag">Ronde 1/3</span>
+          <span id="split-animal-label" class="mp-animal-tag">Sapi</span>
+          <span class="mp-clock-badge">⏱️ <span id="split-race-timer">0.0</span>s</span>
+        </div>
+
+        <div class="mp-score-pill score-p2">
+          <span class="mp-p-avatar" id="split-p2-avatar">🐱</span>
+          <span class="mp-p-name" id="split-p2-name">Pemain 2</span>
+          <span class="mp-p-pts"><span id="split-p2-points">0</span> Poin</span>
+        </div>
+
+        <button class="paper-btn btn-purple btn-mini btn-audio-mode" type="button" title="Mode Audio" aria-label="Mode Audio">
+          <span class="audio-mode-icon">🎵🗣️</span>
+        </button>
+      </header>
+
+      <main class="mp-split-arena">
+        <!-- PLAYER 1 LANE (LEFT — BLUE TEAM) -->
+        <div id="mp-lane-0" class="mp-lane lane-p1">
+          <div class="mp-lane-header">
+            <span class="lane-badge">🐶 Pemain 1</span>
+            <div class="lane-prog-bar"><div id="mp-prog-0" class="lane-prog-fill"></div></div>
+            <span id="mp-count-0" class="lane-count">0/2</span>
+          </div>
+          <div class="mp-board-wrap">
+            <div id="mp-board-0" class="mp-board">
+              <svg id="mp-slots-0" class="board-svg" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid meet"></svg>
+              <svg id="mp-placed-0" class="board-svg board-placed-svg" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid meet"></svg>
+              <div id="mp-effects-0" class="board-effects" aria-hidden="true"></div>
+              <div id="mp-stamp-0" class="mp-finish-stamp hidden">🏆 SELESAI!</div>
+            </div>
+          </div>
+          <div id="mp-tray-0" class="mp-tray"></div>
+        </div>
+
+        <!-- VS DIVIDER -->
+        <div class="mp-vs-divider" aria-hidden="true">
+          <span class="vs-badge">VS</span>
+        </div>
+
+        <!-- PLAYER 2 LANE (RIGHT — ORANGE TEAM) -->
+        <div id="mp-lane-1" class="mp-lane lane-p2">
+          <div class="mp-lane-header">
+            <span class="lane-badge">🐱 Pemain 2</span>
+            <div class="lane-prog-bar"><div id="mp-prog-1" class="lane-prog-fill"></div></div>
+            <span id="mp-count-1" class="lane-count">0/2</span>
+          </div>
+          <div class="mp-board-wrap">
+            <div id="mp-board-1" class="mp-board">
+              <svg id="mp-slots-1" class="board-svg" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid meet"></svg>
+              <svg id="mp-placed-1" class="board-svg board-placed-svg" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid meet"></svg>
+              <div id="mp-effects-1" class="board-effects" aria-hidden="true"></div>
+              <div id="mp-stamp-1" class="mp-finish-stamp hidden">🏆 SELESAI!</div>
+            </div>
+          </div>
+          <div id="mp-tray-1" class="mp-tray"></div>
+        </div>
+      </main>
+
+      <!-- Multi-touch floating pieces layer for simultaneous 2P drags -->
+      <div id="mp-drag-layer" class="drag-layer" aria-hidden="true"></div>
+    </section>
+
+    <!-- ======================================================
+         SCREEN 6: ANIMAL COLLECTION ALBUM & BADGES
+    ====================================================== -->
+    <section id="screen-album" class="screen screen-album" aria-label="Album Koleksi dan Medali">
+      <div class="album-scenery" aria-hidden="true">
+        <div class="paper-cloud cloud-1"></div>
+        <div class="paper-cloud cloud-3"></div>
+      </div>
+
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button id="btn-album-back" class="paper-btn btn-blue btn-icon" type="button" title="Kembali" aria-label="Kembali">⬅️</button>
+          <div class="album-tabs" role="tablist">
+            <button id="tab-animals" class="paper-btn btn-yellow btn-tab active" role="tab" aria-selected="true" type="button">🐾 Hewan</button>
+            <button id="tab-badges" class="paper-btn btn-cream btn-tab" role="tab" aria-selected="false" type="button">🏅 Medali</button>
+          </div>
+        </div>
+        <div class="top-bar-right">
+          <div class="stat-pill paper-pill star-pill">
+            <span class="pill-icon">⭐</span>
+            <span class="stat-stars">0</span>
+          </div>
+          <div class="stat-pill paper-pill coin-pill">
+            <span class="pill-icon">🪙</span>
+            <span class="stat-coins">0</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="album-content">
+        <div id="album-animals-grid" class="album-grid active"></div>
+        <div id="album-badges-grid" class="badges-grid"></div>
+      </main>
+    </section>
+
+    <!-- ======================================================
+         OVERLAY: SOLO VICTORY CELEBRATION MODAL
+    ====================================================== -->
+    <div id="overlay-win" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Hore Berhasil!">
+      <div class="win-card paper-card">
+        <div class="win-stars" aria-label="3 Bintang">
+          <span class="win-star star-1">⭐</span>
+          <span class="win-star star-2">⭐</span>
+          <span class="win-star star-3">⭐</span>
+        </div>
+
+        <div class="win-body">
+          <div class="win-animal-col">
+            <button id="win-animal-stage" class="win-animal-stage" type="button" title="Ketuk Hewan!"></button>
+            <div class="win-tap-hint">👆 Ketuk!</div>
+          </div>
+
+          <div class="win-info-col">
+            <h2 id="win-animal-title" class="win-title">SAPI!</h2>
+            <p id="win-animal-fact" class="win-fact"></p>
+
+            <div class="win-rewards-row">
+              <div class="reward-badge reward-coin">
+                <span>🪙</span> +<span id="win-coins-earned">15</span>
+              </div>
+              <div id="win-new-badge" class="reward-badge reward-medal hidden">
+                <span id="win-new-badge-icon">🏅</span>
+                <span id="win-new-badge-name">Pemula Hebat</span>
+              </div>
+            </div>
+
+            <div class="win-actions">
+              <button id="btn-win-listen" class="paper-btn btn-purple btn-icon-lg" type="button" title="Dengar Lagi" aria-label="Dengarkan Lagi">🔊</button>
+              <button id="btn-win-replay" class="paper-btn btn-yellow btn-icon-lg" type="button" title="Main Lagi" aria-label="Main Lagi">🔄</button>
+              <button id="btn-win-next" class="paper-btn btn-green btn-next-big" type="button" aria-label="Level Berikutnya">
+                <span>LANJUT</span>
+                <span class="next-arrow">➡</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================
+         OVERLAY: MULTIPLAYER TURN READY PROMPT (BERGILIRAN)
+    ====================================================== -->
+    <div id="overlay-mp-turn" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Giliran Pemain">
+      <div class="mp-modal-card paper-card">
+        <div id="mp-turn-round-pill" class="title-badge">RONDE 1 / 3</div>
+        <div id="mp-turn-avatar" class="mp-big-avatar">🐶</div>
+        <h2 id="mp-turn-title" class="win-title">Giliran Pemain 1!</h2>
+        <p id="mp-turn-desc" class="mp-turn-desc">Ayo susun puzzle <strong>Sapi</strong> secepat mungkin untuk dapat poin tertinggi!</p>
+        <button id="btn-mp-turn-go" class="paper-btn btn-green btn-mp-start" type="button">
+          <span>⚡</span>
+          <span>SIAP! MULAI!</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ======================================================
+         OVERLAY: MULTIPLAYER ROUND RESULT (SIAPA TERCEPAT!)
+    ====================================================== -->
+    <div id="overlay-mp-round" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Hasil Ronde">
+      <div class="mp-round-card paper-card">
+        <div class="mp-round-header">
+          <div id="mp-round-badge" class="title-badge">HASIL RONDE 1</div>
+          <h2 id="mp-round-winner-title" class="win-title">⚡ Pemain 1 Tercepat!</h2>
+        </div>
+        <div class="mp-round-body">
+          <div id="mp-round-animal" class="mp-round-animal"></div>
+          <div id="mp-round-rankings" class="mp-rankings-list"></div>
+        </div>
+        <div class="mp-round-actions">
+          <button id="btn-mp-next-round" class="paper-btn btn-green btn-next-big" type="button">
+            <span>RONDE BERIKUTNYA</span>
+            <span class="next-arrow">➡</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================
+         OVERLAY: MULTIPLAYER GRAND PODIUM (JUARA AKHIR!)
+    ====================================================== -->
+    <div id="overlay-mp-final" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Juara Multiplayer">
+      <div class="mp-round-card paper-card">
+        <div class="mp-trophy-top">🏆</div>
+        <h2 id="mp-final-winner-title" class="win-title">JUARA: PEMAIN 1!</h2>
+        <p id="mp-final-subtitle" class="mp-turn-desc">Hebat sekali! Bonus +25 Koin untuk koleksi!</p>
+        <div id="mp-final-standings" class="mp-rankings-list"></div>
+        <div class="win-actions mp-final-actions">
+          <button id="btn-mp-final-home" class="paper-btn btn-blue btn-md" type="button">🏠 Beranda</button>
+          <button id="btn-mp-final-rematch" class="paper-btn btn-green btn-next-big" type="button">
+            <span>🔄</span>
+            <span>MAIN LAGI!</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================
+         OVERLAY: ALBUM ANIMAL PLAY & STICKER MODAL
+    ====================================================== -->
+    <div id="overlay-showcase" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Kartu Hewan">
+      <div class="showcase-card paper-card">
+        <button id="btn-showcase-close" class="paper-btn btn-red btn-close-modal" type="button" aria-label="Tutup">✖</button>
+        <div class="showcase-layout">
+          <div class="showcase-left">
+            <button id="showcase-animal-stage" class="showcase-animal-stage" type="button" title="Ketuk untuk mendengar suara"></button>
+            <div id="showcase-sticker-layer" class="showcase-sticker-layer" aria-hidden="true"></div>
+          </div>
+          <div class="showcase-right">
+            <h2 id="showcase-name" class="win-title">Sapi</h2>
+            <p id="showcase-fact" class="win-fact"></p>
+            <button id="btn-showcase-speak" class="paper-btn btn-purple btn-md" type="button">🔊 Dengarkan Suara</button>
+            <div class="sticker-shop">
+              <div class="sticker-shop-title">✨ Hias Stiker (🪙 5)</div>
+              <div id="sticker-buttons" class="sticker-buttons"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="animals_extra.js"></script>
+  <script src="animals.js"></script>
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
