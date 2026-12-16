@@ -1412,10 +1412,19 @@
   let confettiAnimId = null;
 
   function resizeConfetti() {
-    confettiCanvas.width = window.innerWidth;
-    confettiCanvas.height = window.innerHeight;
+    const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    confettiCanvas.width = Math.round(vw);
+    confettiCanvas.height = Math.round(vh);
   }
   window.addEventListener('resize', resizeConfetti);
+  window.addEventListener('orientationchange', () => {
+    clearAllActiveDrags();
+    setTimeout(resizeConfetti, 150);
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', resizeConfetti);
+  }
   resizeConfetti();
 
   function launchConfetti(count = 90) {
@@ -1469,15 +1478,11 @@
   }
 
   /* ==========================================================
-     LANDSCAPE ORIENTATION CHECK
+     RESPONSIVE ORIENTATION HANDLER (PORTRAIT & LANDSCAPE SUPPORTED)
   ========================================================== */
   function checkOrientation() {
-    if (rotateDismissed) {
-      elRotateOverlay.classList.add('hidden');
-      return;
-    }
-    const isNarrowPortrait = window.innerHeight > window.innerWidth && window.innerWidth < 680;
-    elRotateOverlay.classList.toggle('hidden', !isNarrowPortrait);
+    // Both mobile landscape and mobile portrait layouts are fully responsive
+    elRotateOverlay.classList.add('hidden');
   }
   window.addEventListener('resize', checkOrientation);
 
