@@ -26,3 +26,6 @@ Buka file `index.html` langsung di browser (Chrome, Edge, Safari, atau Firefox) 
 
 ## Online via GitHub Pages
 Aktifkan **Settings → Pages → Source: Deploy from a branch (`main` / `/ (root)`)** pada repositori GitHub Anda.
+
+---
+By Created [SantriDev.com](https://santridev.com). Gratis untuk pendidikan.
